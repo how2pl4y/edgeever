@@ -16,6 +16,8 @@ Apply migration 0060. Register the exact callback `<APP_ORIGIN>/auth/callback` a
 
 After the new login is verified, revoke/delete legacy human sessions and login attempts, invalidate local password hashes, and remove obsolete password secrets. Check stored AI and external storage credentials first; existing data encrypted under the original password must be migrated to the dedicated encryption key before removing it. Maintain the existing local users and workspace IDs. Native clients using legacy interactive bearer sessions require a separate client-authentication integration; the Cloudflare browser flow uses host-only cookies. Local and self-hosted installations without passport configuration continue to use their existing authentication.
 
+The browser UI vendors `1017k-ui.js` from the same SDK commit as the server. It mounts the official login button and account menu on the signed-out screen, workspace sidebar and account settings. EdgeEver applies its own font, theme, accent and control styling through the host and Shadow DOM adapter. The SDK handles account navigation and confirmed local/global logout; `/signed-out` is a public landing route.
+
 ## 部署与授权
 
 Cloudflare 首次接入时设置实例构建变量 `EDGE_EVER_1017K_APP_ORIGIN` 和 `EDGE_EVER_1017K_AUTH_ORIGIN`，填写已经登记的 HTTPS origin。生成配置使用应用标识 `edgeever`、`1017-key.AuthService` 服务绑定，并使 `/auth/*` 优先经过 Worker。后续部署继承生产 origin。将 `APP_SECRET`、`TX_SECRET` 和独立的 `EDGE_EVER_CREDENTIALS_ENCRYPTION_KEY` 配置为运行时 Secret。
@@ -31,3 +33,5 @@ Cloudflare 首次接入时设置实例构建变量 `EDGE_EVER_1017K_APP_ORIGIN` 
 | API Token 与 MCP | 原有机器 Token、作用域和工作区权限 |
 
 新登录验收后撤销或清除旧人工会话、登录失败记录，使本地密码散列失效并删除过时的密码 Secret。删除前先检查 AI 与外部存储凭证，若存在使用旧密码加密的数据，应先迁移至独立加密密钥。保留已有用户、工作区及其数据。使用旧交互式 Bearer 会话的原生客户端需要单独接入客户端登录流程，Cloudflare Web 端使用 Host-only Cookie。无通行证配置的本地及自托管实例继续使用原有鉴权方式。
+
+Web 端采用与服务端 SDK 同次提交的 `1017k-ui.js`，在登录界面、工作区侧边栏及账户设置中接入官方登录按钮和账号菜单。通过宿主和 Shadow DOM 样式适配同步 EdgeEver 的字体、主题、强调色及控件样式。SDK 提供账号导航、单应用与全局退出确认，`/signed-out` 为公开退出落地页。

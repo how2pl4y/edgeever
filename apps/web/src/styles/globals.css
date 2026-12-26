@@ -2771,3 +2771,26 @@ html[data-edgeever-extension-theme] .edgeever-memo-divider {
   border-color: rgb(var(--brand-green-rgb) / 0.28);
   color: var(--brand-green-text);
 }
+
+/* 1017K's Shadow DOM inherits the host typography and documented accent. */
+.edgeever-passport-login,
+.edgeever-passport-account {
+  --key-accent: rgb(var(--brand-green-600-rgb));
+  --fg: rgb(var(--slate-800-rgb));
+  --sub: rgb(var(--slate-500-rgb));
+  --glass: hsl(var(--card) / 0.98);
+  --line: rgb(var(--slate-200-rgb));
+  --hover: var(--workspace-hover);
+  --danger: rgb(var(--rose-600-rgb));
+  --primary-ink: #fff;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+}
+
+.edgeever-passport-login {
+  width: 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

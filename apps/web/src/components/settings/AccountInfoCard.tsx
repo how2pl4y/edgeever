@@ -1,4 +1,5 @@
 import { UserRound } from "lucide-react";
+import { PassportAccountMenu } from "@/components/PassportUi";
 import type { AuthUser } from "@edgeever/shared";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import {
   SETTINGS_CARD_TITLE_CLASSNAME,
 } from "./settings-ui";
 
-export const AccountInfoCard = ({ user }: { user: AuthUser | null }) => {
+export const AccountInfoCard = ({ user, authProvider }: { user: AuthUser | null; authProvider?: "1017k" }) => {
   const { t } = useTranslation();
 
   if (!user) return null;
@@ -22,9 +23,11 @@ export const AccountInfoCard = ({ user }: { user: AuthUser | null }) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex items-center gap-3 p-4 pt-0">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-800">
-          <UserRound className="h-5 w-5" />
-        </div>
+        {authProvider === "1017k" ? <PassportAccountMenu compact /> : (
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-800">
+            <UserRound className="h-5 w-5" />
+          </div>
+        )}
         <div className="min-w-0">
           <p className="truncate text-xs font-normal text-slate-800">
             {user.displayName || user.username}

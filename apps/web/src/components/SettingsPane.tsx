@@ -34,6 +34,7 @@ import { McpConfigCard } from "./settings/McpConfigCard";
 import { PreferenceCard } from "./settings/PreferenceCard";
 import { ShortcutSettingsItem } from "./settings/ShortcutSettingsItem";
 import { PasswordCard } from "./settings/PasswordCard";
+import { PassportAccountCard } from "./settings/PassportAccountCard";
 import { UserManagementCard } from "./settings/UserManagementCard";
 import { ObjectStorageCard } from "./settings/ObjectStorageCard";
 import { AiModelCard } from "./settings/AiModelCard";
@@ -254,12 +255,9 @@ export const SettingsPane = ({
       case "account":
         return (
           <SettingsGroup>
-            <AccountInfoCard user={user} />
+            <AccountInfoCard user={user} authProvider={authProvider} />
             {authProvider === "1017k" ? (
-              <div className="space-y-3 p-4">
-                <a className="text-primary underline" href="/auth/account?section=security">1017K 统一通行证</a>
-                <button className="block text-primary underline" onClick={onLogout} disabled={isLoggingOut}>{t("session.logout")}</button>
-              </div>
+              <PassportAccountCard onLogout={onLogout} isLoggingOut={isLoggingOut} />
             ) : <PasswordCard authRequired={authRequired} demoMode={demoMode} />}
             {demoMode || authProvider === "1017k" ? null : (
               <LoginDevicesCard

@@ -35,6 +35,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PassportAccountMenu } from "@/components/PassportUi";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -468,6 +469,7 @@ const SyncStatusBar = ({
 export const NotebookPane = ({
   repository,
   user,
+  authProvider,
   view,
   selectedNotebookId,
   onSelect,
@@ -506,6 +508,7 @@ export const NotebookPane = ({
 }: {
   repository: EdgeEverRepository;
   user: AuthUser | null;
+  authProvider?: "1017k";
   view: string;
   selectedNotebookId: string | null;
   onSelect: (notebookId: string) => void;
@@ -671,6 +674,7 @@ export const NotebookPane = ({
           <div className="text-xs text-slate-500">{user?.username ?? t("notebookPane.workspaceFallback")}</div>
         </div>
         <div className="flex items-center gap-1">
+          {authProvider === "1017k" && <PassportAccountMenu compact />}
           <Button size="icon" variant="ghost" title={t("notebookPane.backToList")} aria-label={t("notebookPane.backToList")} onClick={onBackToList}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -925,6 +929,7 @@ export const NotebookPane = ({
                 className="h-9 w-9 text-slate-600"
               />
               <div className="mt-auto flex flex-col items-center gap-1 border-t border-slate-200/80 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+                {authProvider === "1017k" && <PassportAccountMenu compact />}
                 <SidebarRailButton
                   active={view === "trash"}
                   icon={<Trash2 className="h-4 w-4" />}
@@ -1156,6 +1161,7 @@ export const NotebookPane = ({
             </DropdownMenuContent>
           </DropdownMenu>
           <div className="flex items-center gap-1">
+            {authProvider === "1017k" && <PassportAccountMenu compact />}
             <button
               onClick={onOpenSettings}
               className="flex h-9 min-w-0 flex-1 items-center gap-3 rounded-md px-3 text-left text-xs font-medium leading-5 text-slate-700 transition-colors duration-200 hover:bg-workspace-hover hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/70"

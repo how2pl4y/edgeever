@@ -250,6 +250,7 @@ export const ja = {
     },
   },
   login: {
+    passportSignedOut: "EdgeEver からサインアウトしました",
     passportAccessDenied: 'このアカウントはアプリへのアクセスが許可されていないか、ワークスペースに連携されていません。',
     title: "EdgeEver にサインイン",
     subtitle: "あなた専用のセルフホスト型ノートワークスペース",
@@ -1466,6 +1467,7 @@ export const ja = {
     },
   },
   accountInfo: {
+    passportName: "1017K 統一パスポート",
     title: "現在のアカウント",
   },
   systemInfo: {

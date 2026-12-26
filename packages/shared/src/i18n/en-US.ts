@@ -250,6 +250,7 @@ export const enUS = {
     },
   },
   login: {
+    passportSignedOut: "Signed out of EdgeEver",
     passportAccessDenied: 'This passport account has not been authorized or linked to a workspace.',
     title: "Sign in to EdgeEver",
     subtitle: "Your personal self-hosted notes workspace",
@@ -1466,6 +1467,7 @@ export const enUS = {
     },
   },
   accountInfo: {
+    passportName: "1017K Passport",
     title: "Current account",
   },
   systemInfo: {

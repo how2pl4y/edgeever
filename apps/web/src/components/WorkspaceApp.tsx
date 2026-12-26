@@ -3033,6 +3033,7 @@ export const WorkspaceApp = ({
                 <NotebookPane
                   repository={repository}
                   authRequired={authRequired}
+                  authProvider={authProvider}
                   user={user}
                   selectedNotebookId={selectedNotebookId}
                   view={memoView}

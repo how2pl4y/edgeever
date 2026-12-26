@@ -6,6 +6,7 @@ import { PwaUpdateNotice } from "@/components/PwaUpdateNotice";
 import { PwaInstallProvider } from "@/components/PwaInstallContext";
 import { PwaIosPrompt } from "@/components/PwaIosPrompt";
 import { Button } from "@/components/ui/button";
+import { PassportLoginScreen } from "@/components/PassportUi";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   api,
@@ -196,15 +197,12 @@ const AuthenticatedWorkspace = () => {
   }
 
   if (!session?.authenticated && session?.authProvider === "1017k") {
-    const returnTo = window.location.pathname + window.location.search;
     return (
-      <main className="flex h-[100dvh] items-center justify-center bg-background p-6 text-foreground">
-        <section className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-8 text-center shadow-sm">
-          <h1 className="text-2xl font-semibold">EdgeEver</h1>
-          {session.accessDenied && <p role="alert" className="text-sm text-destructive">{t("login.passportAccessDenied")}</p>}
-          <Button asChild className="w-full"><a href={`${session.authOrigin}/auth/login?returnTo=${encodeURIComponent(returnTo)}`}>1017K 统一通行证</a></Button>
-        </section>
-      </main>
+      <PassportLoginScreen
+        origin={session.authOrigin ?? window.location.origin}
+        returnTo={window.location.pathname + window.location.search}
+        accessDenied={session.accessDenied}
+      />
     );
   }
 
@@ -235,6 +233,13 @@ const AuthenticatedWorkspace = () => {
   );
 };
 
+const PassportSignedOutRoute = () => {
+  const session = useQuery({ queryKey: ["auth", "signed-out"], queryFn: api.getSession, retry: false });
+  if (session.isLoading) return <AuthLoadingScreen />;
+  if (session.data?.authProvider !== "1017k" || session.data.authenticated) return <Navigate to="/" replace />;
+  return <PassportLoginScreen origin={session.data.authOrigin ?? window.location.origin} signedOut />;
+};
+
 export const App = () => {
   useEffect(() => {
     const bridge = window.edgeeverDesktop;
@@ -249,6 +254,7 @@ export const App = () => {
           <Route path="/share/:token" element={<Suspense fallback={<AuthLoadingScreen />}><PublicSharePage /></Suspense>} />
           <Route path="/form/:token" element={<Suspense fallback={<AuthLoadingScreen />}><PublicTableFormPage /></Suspense>} />
           <Route path={EVERNOTE_MIGRATION_PATH} element={<EvernoteMigrationRoute />} />
+          <Route path="/signed-out" element={<PassportSignedOutRoute />} />
           <Route path="/" element={<AuthenticatedWorkspace />} />
           <Route path="/settings" element={<AuthenticatedWorkspace />} />
           <Route path="/plugins" element={<AuthenticatedWorkspace />} />
