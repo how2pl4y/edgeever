@@ -240,8 +240,9 @@ const explicitR2BucketName = envValue("R2_BUCKET_NAME");
 const explicitAuthUsername = envValue("AUTH_USERNAME");
 let inheritedR2BucketName;
 let inheritedAuthUsername;
+let inheritedPassport;
 
-if (isDeployCommand && (!explicitR2BucketName || !explicitAuthUsername)) {
+if (isDeployCommand) {
   const deployedWorkerName = config.match(/^name\s*=\s*"([^"]+)"/m)?.[1] ?? "edgeever";
   const statusResult = runWranglerSync(
     [
@@ -302,6 +303,9 @@ if (isDeployCommand && (!explicitR2BucketName || !explicitAuthUsername)) {
     }
     inheritedR2BucketName = r2BucketNames[0];
     inheritedAuthUsername = authUsernames[0];
+    const passports = [...new Set(deployedSettings.map((settings) => JSON.stringify(settings.passport ?? null)))];
+    if (passports.length > 1) throw new Error('Active Worker versions disagree about 1017K configuration.');
+    inheritedPassport = deployedSettings[0].passport;
     if (!explicitR2BucketName && inheritedR2BucketName) {
       writeWranglerNotice("ok", `reusing existing R2 bucket ${inheritedR2BucketName}`);
     }
@@ -321,10 +325,28 @@ config = replaceTomlValue(
   envValue("R2_PREVIEW_BUCKET_NAME"),
 );
 
+const passportVars = inheritedPassport ?? (envValue("1017K_APP_ORIGIN") ? {
+  APP_ID: "edgeever",
+  APP_ORIGIN: envValue("1017K_APP_ORIGIN"),
+  AUTH_ORIGIN: envValue("1017K_AUTH_ORIGIN"),
+} : undefined);
+if (passportVars) {
+  if (!passportVars.APP_ORIGIN || !passportVars.AUTH_ORIGIN) throw new Error("Incomplete 1017K origins");
+  config = config.replace('"/api/*", "/mcp"', '"/api/*", "/auth/*", "/mcp"');
+  config = `${config.trimEnd()}
+
+[[services]]
+binding = "AUTH"
+service = "1017-key"
+entrypoint = "AuthService"
+`;
+}
+
 const runtimeVars = {
+  ...passportVars,
   // Keep the login identifier explicit in generated online deployments so
   // users can discover and override the default without changing code.
-  EDGE_EVER_AUTH_USERNAME: resolvedAuthUsername,
+  EDGE_EVER_AUTH_USERNAME: passportVars ? undefined : resolvedAuthUsername,
   EDGE_EVER_SESSION_TTL_DAYS: envValue("SESSION_TTL_DAYS"),
   EDGE_EVER_AUTH_LOGIN_WINDOW_SECONDS: envValue("AUTH_LOGIN_WINDOW_SECONDS"),
   EDGE_EVER_AUTH_LOGIN_USERNAME_MAX_ATTEMPTS: envValue("AUTH_LOGIN_USERNAME_MAX_ATTEMPTS"),
@@ -433,7 +455,7 @@ const authSecrets = {
 const finalWranglerArgs = [...wranglerArgs];
 const useExistingAuthSecret = process.env.EDGE_EVER_USE_EXISTING_AUTH_SECRET?.trim().toLowerCase() === "true";
 
-if (isDeployCommand && Object.keys(authSecrets).length === 0 && !useExistingAuthSecret) {
+if (isDeployCommand && Object.keys(authSecrets).length === 0 && !useExistingAuthSecret && !passportVars) {
   console.error(
     "Refusing to deploy without EDGE_EVER_AUTH_PASSWORD or EDGE_EVER_AUTH_PASSWORD_HASH. Run bun run deploy:setup first, or use the Cloudflare one-click deploy entrypoint.",
   );

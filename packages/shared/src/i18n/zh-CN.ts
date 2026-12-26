@@ -250,6 +250,7 @@ export const zhCN = {
     },
   },
   login: {
+    passportAccessDenied: "该通行证账号尚未获得应用授权，或尚未关联工作区。",
     title: "登录 EdgeEver",
     subtitle: "你的自托管笔记工作区",
     username: "账号",

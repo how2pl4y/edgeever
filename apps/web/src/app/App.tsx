@@ -130,6 +130,8 @@ const AuthenticatedWorkspace = () => {
       clearCachedDesktopSession();
       queryClient.clear();
       queryClient.setQueryData<AuthSession>(["auth", "session"], {
+        authProvider: sessionQuery.data?.authProvider,
+        authOrigin: sessionQuery.data?.authOrigin,
         authRequired: true,
         authenticated: false,
         demoMode: sessionQuery.data?.demoMode ?? false,
@@ -144,6 +146,8 @@ const AuthenticatedWorkspace = () => {
       clearCachedDesktopSession();
       queryClient.clear();
       queryClient.setQueryData<AuthSession>(["auth", "session"], {
+        authProvider: current?.authProvider,
+        authOrigin: current?.authOrigin,
         authRequired: current?.authRequired ?? true,
         authenticated: false,
         demoMode: current?.demoMode ?? false,
@@ -191,6 +195,19 @@ const AuthenticatedWorkspace = () => {
     return <AuthLoadingScreen title={t("login.desktopPreparingData")} detail={t("login.desktopPreparingDataDescription")} />;
   }
 
+  if (!session?.authenticated && session?.authProvider === "1017k") {
+    const returnTo = window.location.pathname + window.location.search;
+    return (
+      <main className="flex h-[100dvh] items-center justify-center bg-background p-6 text-foreground">
+        <section className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-8 text-center shadow-sm">
+          <h1 className="text-2xl font-semibold">EdgeEver</h1>
+          {session.accessDenied && <p role="alert" className="text-sm text-destructive">{t("login.passportAccessDenied")}</p>}
+          <Button asChild className="w-full"><a href={`${session.authOrigin}/auth/login?returnTo=${encodeURIComponent(returnTo)}`}>1017K 统一通行证</a></Button>
+        </section>
+      </main>
+    );
+  }
+
   if (!session?.authenticated) {
     return (
       <Suspense fallback={<AuthLoadingScreen />}>
@@ -207,6 +224,7 @@ const AuthenticatedWorkspace = () => {
   return (
     <Suspense fallback={<AuthLoadingScreen />}>
       <WorkspaceApp
+        authProvider={session.authProvider}
         authRequired={session.authRequired}
         demoMode={session.demoMode}
         isLoggingOut={logoutMutation.isPending}

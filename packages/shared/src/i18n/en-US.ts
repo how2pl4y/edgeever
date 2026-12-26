@@ -250,6 +250,7 @@ export const enUS = {
     },
   },
   login: {
+    passportAccessDenied: 'This passport account has not been authorized or linked to a workspace.',
     title: "Sign in to EdgeEver",
     subtitle: "Your personal self-hosted notes workspace",
     username: "Username",

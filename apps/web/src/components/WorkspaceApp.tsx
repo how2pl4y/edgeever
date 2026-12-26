@@ -162,12 +162,14 @@ const PaneLoadingFallback = ({ label = "Loading" }: { label?: string }) => (
 );
 
 export const WorkspaceApp = ({
+  authProvider,
   authRequired,
   demoMode,
   user,
   isLoggingOut,
   onLogout,
 }: {
+  authProvider?: "1017k";
   authRequired: boolean;
   demoMode: boolean;
   user: AuthUser | null;
@@ -3281,6 +3283,7 @@ export const WorkspaceApp = ({
                     onNoteProseChange={updateNoteProse}
                     onLogout={onLogout}
                     isLoggingOut={isLoggingOut}
+                    authProvider={authProvider}
                     authRequired={authRequired}
                     demoMode={demoMode}
                     isOwner={authRequired && user?.role === "owner"}

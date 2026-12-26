@@ -7,6 +7,7 @@ export const REQUIRED_TABLES = [
   "users",
   "sessions",
   "auth_login_attempts",
+  "passport_identities",
   "workspaces",
   "workspace_members",
   "notebooks",
@@ -242,7 +243,7 @@ const main = async () => {
   console.log(`[ok] remote D1 schema: ${REQUIRED_TABLES.length} required tables`);
 
   const secretNames = parseSecretNames(runWrangler(["secret", "list", "--format", "json"]));
-  if (!secretNames.has("EDGE_EVER_AUTH_PASSWORD") && !secretNames.has("EDGE_EVER_AUTH_PASSWORD_HASH")) {
+  if (!(secretNames.has("APP_SECRET") && secretNames.has("TX_SECRET")) && !secretNames.has("EDGE_EVER_AUTH_PASSWORD") && !secretNames.has("EDGE_EVER_AUTH_PASSWORD_HASH")) {
     throw new Error("The deployed Worker has no EdgeEver authentication Secret.");
   }
   console.log("[ok] Worker authentication Secret is deployed");

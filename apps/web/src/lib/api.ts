@@ -298,7 +298,26 @@ const desktopAiDirectEnabled = Boolean(
   || (typeof window !== "undefined" && window.edgeeverDesktop?.openAiProviderStream),
 );
 
+let passportSessionEnabled = false;
+
+const addPassportCsrf: typeof fetch = async (input, init) => {
+  if (!passportSessionEnabled || typeof window === "undefined") return fetch(input, init);
+  const url = new URL(input instanceof Request ? input.url : input, window.location.origin);
+  const method = init?.method ?? (input instanceof Request ? input.method : "GET");
+  if (url.origin === window.location.origin &&
+      url.pathname.startsWith("/api/v1/") && !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) {
+    const response = await fetch("/auth/csrf", { cache: "no-store" });
+    if (!response.ok) return response;
+    const { data } = await response.json() as { data: { csrfToken: string } };
+    const headers = new Headers(init?.headers);
+    headers.set("X-CSRF-Token", data.csrfToken);
+    return fetch(input, { ...init, headers });
+  }
+  return fetch(input, init);
+};
+
 const client = createEdgeEverClient({
+  fetch: addPassportCsrf,
   baseUrl: getConfiguredDesktopApiBaseUrl,
   token: getDesktopSessionToken,
   beforeRequest,
@@ -314,6 +333,7 @@ export const api = {
 
   getSession: async () => {
     const session = await client.getSession();
+    passportSessionEnabled = session.authProvider === "1017k";
     if (
       typeof window !== "undefined"
       && window.edgeeverDesktop?.isAvailable
@@ -325,6 +345,16 @@ export const api = {
       window.dispatchEvent(new CustomEvent("edgeever:unauthorized"));
     }
     return session;
+  },
+
+  logout: async () => {
+    if (!passportSessionEnabled) return client.logout();
+    const csrf = await fetch("/auth/csrf", { cache: "no-store" });
+    if (!csrf.ok) throw new Error("1017K logout could not be verified.");
+    const { data } = await csrf.json() as { data: { csrfToken: string } };
+    const response = await fetch("/auth/logout", { method: "POST", headers: { "X-CSRF-Token": data.csrfToken } });
+    if (!response.ok) throw new Error("1017K logout failed.");
+    return { ok: true as const };
   },
 
   login: async (payload: { username: string; password: string }) => {

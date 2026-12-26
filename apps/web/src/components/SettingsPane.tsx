@@ -58,6 +58,7 @@ interface SettingsPaneProps {
   onNoteProseChange: (patch: NoteProsePatch) => void;
   onLogout: () => void;
   isLoggingOut: boolean;
+  authProvider?: "1017k";
   authRequired: boolean;
   demoMode: boolean;
   isOwner: boolean;
@@ -96,6 +97,7 @@ export const SettingsPane = ({
   onNoteProseChange,
   onLogout,
   isLoggingOut,
+  authProvider,
   authRequired,
   demoMode,
   isOwner,
@@ -135,7 +137,7 @@ export const SettingsPane = ({
       label: t("settings.tabs.data"),
       icon: Database,
     },
-    ...(isOwner
+    ...(isOwner && authProvider !== "1017k"
       ? [
           {
             key: "users" as const,
@@ -253,8 +255,13 @@ export const SettingsPane = ({
         return (
           <SettingsGroup>
             <AccountInfoCard user={user} />
-            <PasswordCard authRequired={authRequired} demoMode={demoMode} />
-            {demoMode ? null : (
+            {authProvider === "1017k" ? (
+              <div className="space-y-3 p-4">
+                <a className="text-primary underline" href="/auth/account?section=security">1017K 统一通行证</a>
+                <button className="block text-primary underline" onClick={onLogout} disabled={isLoggingOut}>{t("session.logout")}</button>
+              </div>
+            ) : <PasswordCard authRequired={authRequired} demoMode={demoMode} />}
+            {demoMode || authProvider === "1017k" ? null : (
               <LoginDevicesCard
                 authRequired={authRequired}
                 isLoggingOut={isLoggingOut}

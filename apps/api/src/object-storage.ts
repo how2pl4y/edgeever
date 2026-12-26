@@ -17,6 +17,7 @@ const deriveObjectStorageCredentialKey = (value: string | undefined) => value
   : undefined;
 
 export type ObjectStorageCredentialEnvironment = {
+  EDGE_EVER_CREDENTIALS_ENCRYPTION_KEY?: string;
   EDGE_EVER_AUTH_PASSWORD?: string;
   EDGE_EVER_AUTH_PASSWORD_HASH?: string;
   EDGE_EVER_AUTH_PASSWORD_FALLBACK?: string;
@@ -27,6 +28,7 @@ export type ObjectStorageCredentialEnvironment = {
 const resolveAuthDerivedObjectStorageEncryptionKeys = (
   environment: ObjectStorageCredentialEnvironment,
 ) => [
+  deriveObjectStorageCredentialKey(resolveCredentialEncryptionKey(environment.EDGE_EVER_CREDENTIALS_ENCRYPTION_KEY)),
   deriveObjectStorageCredentialKey(resolveCredentialEncryptionKey(environment.EDGE_EVER_AUTH_PASSWORD)),
   deriveObjectStorageCredentialKey(resolveCredentialEncryptionKey(environment.EDGE_EVER_AUTH_PASSWORD_HASH)),
 ].filter(Boolean) as string[];
@@ -58,6 +60,7 @@ export type ObjectStorageConfigRow = {
 };
 
 type ObjectStorageEnvironment = {
+  EDGE_EVER_CREDENTIALS_ENCRYPTION_KEY?: string;
   storage: { db: DatabaseAdapter; resources: BlobStoreAdapter };
   EDGE_EVER_AUTH_PASSWORD?: string;
   EDGE_EVER_AUTH_PASSWORD_HASH?: string;

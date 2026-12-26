@@ -1,3 +1,5 @@
+import { passportEnabled } from "./passport-auth";
+import { AppError } from "./app-error";
 import {
   ChangePasswordSchema,
   LoginDeviceSessionUpdateSchema,
@@ -112,8 +114,18 @@ export const registerAuthRoutes = (
       });
     }
 
-    const auth = await dependencies.authenticateRequest(context, false);
+    let auth: AuthContext | null;
+    let accessDenied = false;
+    try {
+      auth = await dependencies.authenticateRequest(context, false);
+    } catch (error) {
+      if (!(passportEnabled(context.env) && error instanceof AppError && error.status === 403)) throw error;
+      auth = null;
+      accessDenied = true;
+    }
     return context.json({
+      ...(accessDenied ? { accessDenied: true } : {}),
+      ...(passportEnabled(context.env) ? { authProvider: "1017k", authOrigin: context.env.APP_ORIGIN } : {}),
       authRequired: true,
       authenticated: Boolean(auth && auth.kind === "user"),
       demoMode: dependencies.isDemoEnvironment(context.env),

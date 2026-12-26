@@ -1,3 +1,4 @@
+import { passport, passportEnabled } from "./passport-auth";
 import {
   createExcerpt,
   docToText,
@@ -434,6 +435,22 @@ export const fetchEdgeEverApp = async (
       await ensureLocalDemoSeed(runtimeEnv);
     }
 
+    if (passportEnabled(runtimeEnv)) {
+      const url = new URL(request.url);
+      if (url.pathname.startsWith("/auth/")) {
+        try {
+          return await passport(runtimeEnv).handle(request) ?? new Response("Not found", { status: 404 });
+        } catch {
+          return Response.json({ error: { code: "unavailable", message: "1017K unavailable" } }, { status: 503 });
+        }
+      }
+      const authPath = url.pathname.startsWith("/api/v1/auth/");
+      const userPath = url.pathname === "/api/v1/users" || url.pathname.startsWith("/api/v1/users/");
+      if ((authPath && url.pathname !== "/api/v1/auth/session") ||
+          (userPath && request.method !== "GET" && request.method !== "HEAD")) {
+        return Response.json({ error: { code: "forbidden", message: "Manage accounts via 1017K." } }, { status: 403 });
+      }
+    }
     return app.fetch(request, runtimeEnv, ctx);
 };
 

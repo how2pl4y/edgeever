@@ -192,7 +192,11 @@ export const deployedWorkerSettings = (json) => {
   const usernames = bindings.filter((binding) =>
     binding?.name === "EDGE_EVER_AUTH_USERNAME" && binding?.type === "plain_text"
   );
+  const passport = Object.fromEntries(bindings.filter((binding) =>
+    ["APP_ID", "APP_ORIGIN", "AUTH_ORIGIN"].includes(binding?.name) && binding.type === "plain_text"
+  ).map((binding) => [binding.name, binding.text]));
   return {
+    ...(passport.APP_ID ? { passport } : {}),
     r2BucketName: resources.length === 1 && typeof resources[0].bucket_name === "string"
       ? resources[0].bucket_name
       : undefined,

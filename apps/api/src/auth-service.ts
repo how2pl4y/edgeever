@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { passport, passportEnabled, passportSession } from "./passport-auth";
 import { getCookie, setCookie } from "hono/cookie";
 import { hasBootstrapCredential, isSupportedPasswordHash, verifyBootstrapPassword } from "./auth-bootstrap";
 import { hashPassword, randomToken, SESSION_TOKEN_BYTES, verifyPassword } from "./auth-crypto";
@@ -50,6 +51,18 @@ export const getInstanceAuthMode = async (
       "Database is not ready. Bind the D1 database as DB and apply the remote migrations.",
       503,
     );
+  }
+
+  if (passportEnabled(env)) {
+    if (verifyDatabase) {
+      try {
+        passport(env);
+        await env.storage.db.prepare("SELECT subject_id FROM passport_identities LIMIT 1").first();
+      } catch {
+        throw new AppError("auth_not_configured", "1017K configuration or identity storage is unavailable.", 503);
+      }
+    }
+    return "required";
   }
 
   const allowUnauthenticated = isUnauthenticatedAccessEnabled(env.EDGE_EVER_ALLOW_UNAUTHENTICATED);
@@ -112,6 +125,7 @@ export const tooManyLoginAttempts = (c: Context, retryAfterSeconds: number) => {
 };
 
 export const verifyLogin = async (env: Bindings, username: string, password: string): Promise<UserRow | null> => {
+  if (passportEnabled(env)) return null;
   const normalizedUsername = username.trim();
   const existingUser = await getUserByUsername(env.storage.db, normalizedUsername);
 
@@ -251,7 +265,7 @@ const authenticateBearerToken = async (c: AppContext, touch: boolean): Promise<A
     return null;
   }
 
-  const sessionAuth = await authenticateSessionToken(c, token, touch);
+  const sessionAuth = passportEnabled(c.env) ? null : await authenticateSessionToken(c, token, touch);
 
   if (sessionAuth) {
     return sessionAuth;
@@ -349,6 +363,7 @@ const authenticateSessionToken = async (c: AppContext, token: string, touch: boo
 };
 
 export const authenticateSession = async (c: AppContext, touch: boolean): Promise<AuthContext | null> => {
+  if (passportEnabled(c.env)) return passportSession(c);
   const token = getCookie(c, SESSION_COOKIE);
 
   if (!token) {

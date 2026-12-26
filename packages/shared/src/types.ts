@@ -279,6 +279,9 @@ export type InstanceUser = AuthUser & {
 };
 
 export type AuthSession = {
+  authProvider?: "1017k";
+  authOrigin?: string;
+  accessDenied?: boolean;
   authRequired: boolean;
   authenticated: boolean;
   demoMode: boolean;

@@ -250,6 +250,7 @@ export const ja = {
     },
   },
   login: {
+    passportAccessDenied: 'このアカウントはアプリへのアクセスが許可されていないか、ワークスペースに連携されていません。',
     title: "EdgeEver にサインイン",
     subtitle: "あなた専用のセルフホスト型ノートワークスペース",
     username: "ユーザー名",

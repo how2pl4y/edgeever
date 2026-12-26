@@ -7,6 +7,12 @@ export type Bindings = {
   publicNetworkFetch?: (input: string, init: RequestInit) => Promise<Response>;
   /** The only persistence dependency exposed to application code. */
   storage: StorageAdapter;
+  APP_ID?: string;
+  APP_ORIGIN?: string;
+  AUTH_ORIGIN?: string;
+  AUTH?: object;
+  APP_SECRET?: string;
+  TX_SECRET?: string;
   EDGE_EVER_AUTH_USERNAME?: string;
   EDGE_EVER_RUNTIME?: string;
   EDGE_EVER_CONTAINER_IMAGE?: string;
