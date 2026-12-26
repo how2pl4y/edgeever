@@ -134,6 +134,7 @@ export const registerAuthRoutes = (
         username: auth.username,
         displayName: auth.displayName,
         role: auth.role,
+        ...(auth.passportPermissions ? { passportPermissions: auth.passportPermissions } : {}),
       } : null,
     });
   });

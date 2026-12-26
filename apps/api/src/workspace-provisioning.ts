@@ -99,6 +99,29 @@ export const createWorkspaceDefaultSeedStatements = (
   )),
 ];
 
+export const createPersonalWorkspaceStatements = (
+  db: DatabaseAdapter,
+  userId: string,
+  workspaceId: string,
+  username: string,
+  now: string,
+  locale?: string | null,
+): PreparedStatementAdapter[] => [
+  db.prepare(
+    `INSERT INTO workspaces (id, name, is_personal, created_at, updated_at) VALUES (?, ?, 1, ?, ?)`,
+  ).bind(workspaceId, `${username}'s workspace`, now, now),
+  db.prepare(
+    `INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, 'member', ?)`,
+  ).bind(workspaceId, userId, now),
+  ...createDefaultNotebookRows(workspaceId).map((notebook) => db.prepare(
+    `INSERT INTO notebooks (id, workspace_id, parent_id, name, slug, icon, color, sort_order, created_at, updated_at)
+     VALUES (?, ?, NULL, ?, ?, 'notebook', ?, ?, ?, ?)`,
+  ).bind(
+    notebook.id, workspaceId, notebook.name, notebook.slug, notebook.color, notebook.sortOrder, now, now,
+  )),
+  ...createWorkspaceDefaultSeedStatements(db, workspaceId, now, locale),
+];
+
 export const ensureUserWorkspace = async (
   db: DatabaseAdapter,
   userId: string,
@@ -130,28 +153,6 @@ export const ensureUserWorkspace = async (
 
   const workspaceId = createId("ws");
   const now = isoNow();
-  const notebooks = createDefaultNotebookRows(workspaceId);
-  await db.batch([
-    db.prepare(
-      `INSERT INTO workspaces (id, name, is_personal, created_at, updated_at) VALUES (?, ?, 1, ?, ?)`,
-    ).bind(workspaceId, `${username}'s workspace`, now, now),
-    db.prepare(
-      `INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, 'member', ?)`,
-    ).bind(workspaceId, userId, now),
-    ...notebooks.map((notebook) => db.prepare(
-      `INSERT INTO notebooks (id, workspace_id, parent_id, name, slug, icon, color, sort_order, created_at, updated_at)
-       VALUES (?, ?, NULL, ?, ?, 'notebook', ?, ?, ?, ?)`,
-    ).bind(
-      notebook.id,
-      workspaceId,
-      notebook.name,
-      notebook.slug,
-      notebook.color,
-      notebook.sortOrder,
-      now,
-      now,
-    )),
-    ...createWorkspaceDefaultSeedStatements(db, workspaceId, now, locale),
-  ]);
+  await db.batch(createPersonalWorkspaceStatements(db, userId, workspaceId, username, now, locale));
   return { workspaceId, role: "member" };
 };

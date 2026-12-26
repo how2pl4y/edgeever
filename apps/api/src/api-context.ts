@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import type { PassportPermission } from "@edgeever/shared";
 import type { CloudflareStorageBindings } from "./cloudflare-storage-adapter";
 import type { StorageAdapter } from "./storage-contract";
 
@@ -50,6 +51,7 @@ export type AuthContext = {
   username: string;
   displayName: string | null;
   scopes: string[];
+  passportPermissions?: PassportPermission[];
   workspaceId: string;
   role: "owner" | "member";
   sessionId?: string;

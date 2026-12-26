@@ -45,7 +45,7 @@ export const requireUser = (c: AppContext) => {
 };
 
 export const hasScopes = (auth: AuthContext, scopes: TokenScope[]) =>
-  auth.kind === "user" || scopes.every((scope) => auth.scopes.includes(scope));
+  (auth.kind === "user" && auth.passportPermissions === undefined) || scopes.every((scope) => auth.scopes.includes(scope));
 
 export const requireScopes = (c: AppContext, ...scopes: TokenScope[]) => {
   const auth = c.get("auth");

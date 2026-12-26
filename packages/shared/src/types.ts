@@ -1,4 +1,5 @@
 import type { TiptapDoc } from "./content";
+import type { PassportPermission } from "./passport-permissions";
 import type { AiAction, AiPromptParameterKind, AiPromptResultMode } from "./ai-assistant";
 import type { DiagramKind, DiagramSummaryPreview } from "./diagram";
 import type { TableSummaryPreview } from "./table";
@@ -270,6 +271,7 @@ export type AuthUser = {
   username: string;
   displayName: string | null;
   role: "owner" | "member";
+  passportPermissions?: PassportPermission[];
 };
 
 export type InstanceUser = AuthUser & {

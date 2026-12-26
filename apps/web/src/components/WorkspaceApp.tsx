@@ -177,6 +177,9 @@ export const WorkspaceApp = ({
   onLogout: () => void;
 }) => {
   const { t, i18n } = useTranslation();
+  const canWriteWorkspace = authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes("workspace.write"));
+  const canUseAi = authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes("workspace.ai"));
+  const canUsePlugins = authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes("workspace.plugins"));
   const queryClient = useQueryClient();
   const {
     route,
@@ -296,6 +299,7 @@ export const WorkspaceApp = ({
   useEffect(() => {
     let active = true;
     setPluginHostReady(false);
+    if (!canUsePlugins) return;
     void pluginHost.activateEnabled().then((pendingTrustPluginIds) => {
       if (!active) return;
       setPluginHostReady(true);
@@ -307,7 +311,7 @@ export const WorkspaceApp = ({
       active = false;
       void pluginHost.dispose();
     };
-  }, [pluginHost]);
+  }, [pluginHost, canUsePlugins]);
   useEffect(() => {
     if (!pluginHostReady) return;
     let active = true;
@@ -681,7 +685,7 @@ export const WorkspaceApp = ({
   const createMemoNotebookId =
     (selectedNotebookId && notebooks.some((notebook) => notebook.id === selectedNotebookId) ? selectedNotebookId : null) ??
     defaultMemoNotebookId;
-  const canCreateMemo = Boolean(createMemoNotebookId && memoView !== "trash");
+  const canCreateMemo = canWriteWorkspace && Boolean(createMemoNotebookId && memoView !== "trash");
   const memoSelectionModeActive = memoSelectionMode || selectedMemoIds.size > 0;
   const mobileSearchActive = mobileBottomNavActive === "search";
   const workspaceBackTargetActive = Boolean(
@@ -3341,7 +3345,7 @@ export const WorkspaceApp = ({
                           memo={selectedMemo}
                           notebooks={notebooks}
                           repository={repository}
-                          readOnly={memoView === "trash" || selectedMemo.isDeleted}
+                          readOnly={!canWriteWorkspace || memoView === "trash" || selectedMemo.isDeleted}
                           desktopFocusMode={desktopFocusModeActive}
                           onBackToList={() => {
                             clearPendingCreatedMemo();
@@ -3370,7 +3374,7 @@ export const WorkspaceApp = ({
                           onOpenExecutionCenter={handleOpenExecutionCenter}
                           aiAssistantOpenToken={noteAiAssistantOpenToken}
                           shortcutSettings={shortcutSettings}
-                          companionAvailable={authRequired && Boolean(user) && !demoMode}
+                          companionAvailable={canWriteWorkspace && canUseAi && authRequired && Boolean(user) && !demoMode}
                           beforeCompanionApply={async () => {
                             const { assertCompanionChangesSynced } = await import("@/lib/companion-actions");
                             await assertCompanionChangesSynced(localDataScope);
@@ -3387,7 +3391,7 @@ export const WorkspaceApp = ({
                           memo={selectedMemo}
                           notebooks={notebooks}
                           repository={repository}
-                          readOnly={memoView === "trash" || selectedMemo.isDeleted}
+                          readOnly={!canWriteWorkspace || memoView === "trash" || selectedMemo.isDeleted}
                           desktopFocusMode={desktopFocusModeActive}
                           onBackToList={() => {
                             clearPendingCreatedMemo();
@@ -3414,10 +3418,10 @@ export const WorkspaceApp = ({
                           memo={selectedMemo}
                           notebooks={notebooks}
                           repository={repository}
-                          readOnly={memoView === "trash" || selectedMemo.isDeleted}
+                          readOnly={!canWriteWorkspace || memoView === "trash" || selectedMemo.isDeleted}
                           aiAssistantOpenToken={noteAiAssistantOpenToken}
                           shortcutSettings={shortcutSettings}
-                          companionAvailable={authRequired && Boolean(user) && !demoMode}
+                          companionAvailable={canWriteWorkspace && canUseAi && authRequired && Boolean(user) && !demoMode}
                           beforeCompanionApply={async () => {
                             const { assertCompanionChangesSynced } = await import("@/lib/companion-actions");
                             await assertCompanionChangesSynced(localDataScope);
@@ -3450,7 +3454,7 @@ export const WorkspaceApp = ({
                       pluginHost={pluginHost}
                       pluginNavigationRequest={pluginNavigationRequest}
                     onOpenAiPrompts={handleOpenAiPrompts}
-                    companionAvailable={authRequired && Boolean(user) && !demoMode}
+                    companionAvailable={canWriteWorkspace && canUseAi && authRequired && Boolean(user) && !demoMode}
                     beforeCompanionApply={async () => {
                       const { assertCompanionChangesSynced } = await import("@/lib/companion-actions");
                       await assertCompanionChangesSynced(localDataScope);
