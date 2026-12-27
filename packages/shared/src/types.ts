@@ -284,6 +284,7 @@ export type AuthSession = {
   authProvider?: "1017k";
   authOrigin?: string;
   accessDenied?: boolean;
+  guest?: boolean;
   authRequired: boolean;
   authenticated: boolean;
   demoMode: boolean;

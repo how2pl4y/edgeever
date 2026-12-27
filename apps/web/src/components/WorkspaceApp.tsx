@@ -47,7 +47,7 @@ import {
 } from "@/lib/mobile-editor";
 import { cn } from "@/lib/utils";
 import { isBrowserOffline, isBrowserOnline } from "@/lib/network-status";
-import { createDefaultDiagramDocument, createDefaultInfographicDocument, createDefaultTableDocument, diagramFallbackMarkdown, getNotebookScopeIds, hasTableDocumentMarker, infographicFallbackMarkdown, markdownToDoc, parseDiagramDocument, parseInfographicDocument, parseTableDocument, serializeDiagramDocument, serializeInfographicDocument, serializeTableDocument, tableFallbackMarkdown, type NoteCreateKind, type Notebook, type AuthUser, type MemoSummary, type MemoDetail, type MemoTemplate as SavedMemoTemplate } from "@edgeever/shared";
+import { canWritePassportWorkspace, createDefaultDiagramDocument, createDefaultInfographicDocument, createDefaultTableDocument, diagramFallbackMarkdown, getNotebookScopeIds, hasTableDocumentMarker, infographicFallbackMarkdown, markdownToDoc, parseDiagramDocument, parseInfographicDocument, parseTableDocument, serializeDiagramDocument, serializeInfographicDocument, serializeTableDocument, tableFallbackMarkdown, type NoteCreateKind, type Notebook, type AuthUser, type MemoSummary, type MemoDetail, type MemoTemplate as SavedMemoTemplate } from "@edgeever/shared";
 import { toggleMobileMemoSelection } from "@edgeever/shared/mobile-ui";
 import type {
   Pane,
@@ -177,9 +177,7 @@ export const WorkspaceApp = ({
   onLogout: () => void;
 }) => {
   const { t, i18n } = useTranslation();
-  const canWriteWorkspace = authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes("workspace.write"));
-  const canUseAi = authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes("workspace.ai"));
-  const canUsePlugins = authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes("workspace.plugins"));
+  const canWriteWorkspace = authProvider !== "1017k" || canWritePassportWorkspace(user?.passportPermissions);
   const queryClient = useQueryClient();
   const {
     route,
@@ -299,7 +297,7 @@ export const WorkspaceApp = ({
   useEffect(() => {
     let active = true;
     setPluginHostReady(false);
-    if (!canUsePlugins) return;
+    if (!canWriteWorkspace) return;
     void pluginHost.activateEnabled().then((pendingTrustPluginIds) => {
       if (!active) return;
       setPluginHostReady(true);
@@ -311,7 +309,7 @@ export const WorkspaceApp = ({
       active = false;
       void pluginHost.dispose();
     };
-  }, [pluginHost, canUsePlugins]);
+  }, [pluginHost, canWriteWorkspace]);
   useEffect(() => {
     if (!pluginHostReady) return;
     let active = true;
@@ -3374,7 +3372,7 @@ export const WorkspaceApp = ({
                           onOpenExecutionCenter={handleOpenExecutionCenter}
                           aiAssistantOpenToken={noteAiAssistantOpenToken}
                           shortcutSettings={shortcutSettings}
-                          companionAvailable={canWriteWorkspace && canUseAi && authRequired && Boolean(user) && !demoMode}
+                          companionAvailable={canWriteWorkspace && authRequired && Boolean(user) && !demoMode}
                           beforeCompanionApply={async () => {
                             const { assertCompanionChangesSynced } = await import("@/lib/companion-actions");
                             await assertCompanionChangesSynced(localDataScope);
@@ -3421,7 +3419,7 @@ export const WorkspaceApp = ({
                           readOnly={!canWriteWorkspace || memoView === "trash" || selectedMemo.isDeleted}
                           aiAssistantOpenToken={noteAiAssistantOpenToken}
                           shortcutSettings={shortcutSettings}
-                          companionAvailable={canWriteWorkspace && canUseAi && authRequired && Boolean(user) && !demoMode}
+                          companionAvailable={canWriteWorkspace && authRequired && Boolean(user) && !demoMode}
                           beforeCompanionApply={async () => {
                             const { assertCompanionChangesSynced } = await import("@/lib/companion-actions");
                             await assertCompanionChangesSynced(localDataScope);
@@ -3454,7 +3452,7 @@ export const WorkspaceApp = ({
                       pluginHost={pluginHost}
                       pluginNavigationRequest={pluginNavigationRequest}
                     onOpenAiPrompts={handleOpenAiPrompts}
-                    companionAvailable={canWriteWorkspace && canUseAi && authRequired && Boolean(user) && !demoMode}
+                    companionAvailable={canWriteWorkspace && authRequired && Boolean(user) && !demoMode}
                     beforeCompanionApply={async () => {
                       const { assertCompanionChangesSynced } = await import("@/lib/companion-actions");
                       await assertCompanionChangesSynced(localDataScope);

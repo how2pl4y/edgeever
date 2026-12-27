@@ -106,11 +106,12 @@ export const PassportAccountMenu = ({ compact = false }: { compact?: boolean }) 
   );
 };
 
-export const PassportLoginScreen = ({ origin, returnTo = "/", accessDenied, signedOut }: {
+export const PassportLoginScreen = ({ origin, returnTo = "/", accessDenied, signedOut, guest }: {
   origin: string;
   returnTo?: string;
   accessDenied?: boolean;
   signedOut?: boolean;
+  guest?: boolean;
 }) => {
   const { t } = useTranslation();
 
@@ -123,12 +124,14 @@ export const PassportLoginScreen = ({ origin, returnTo = "/", accessDenied, sign
             <LockKeyhole className="h-5.5 w-5.5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-900">{signedOut ? t("login.passportSignedOut") : t("login.title")}</h1>
-            <p className="mt-1 text-xs font-medium tracking-wide text-slate-500">{t("login.subtitle")}</p>
+            <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-900">{guest ? t("login.passportGuestTitle") : signedOut ? t("login.passportSignedOut") : t("login.title")}</h1>
+            <p className="mt-1 text-xs font-medium tracking-wide text-slate-500">{guest ? t("login.passportGuestDescription") : t("login.subtitle")}</p>
           </div>
         </div>
         {accessDenied && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50/80 px-3.5 py-3 text-xs leading-5 text-rose-800">{t("login.passportAccessDenied")}</p>}
-        <PassportLoginButton origin={origin} returnTo={returnTo} />
+        {guest ? (
+          <div className="flex justify-center"><PassportAccountMenu /></div>
+        ) : <PassportLoginButton origin={origin} returnTo={returnTo} />}
       </section>
     </main>
   );

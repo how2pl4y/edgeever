@@ -250,6 +250,8 @@ export const enUS = {
     },
   },
   login: {
+    passportGuestTitle: "Guest access",
+    passportGuestDescription: "This account can access public shares and forms.",
     passportSignedOut: "Signed out of EdgeEver",
     passportAccessDenied: 'This passport account has not been authorized or linked to a workspace.',
     title: "Sign in to EdgeEver",

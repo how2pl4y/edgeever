@@ -250,6 +250,8 @@ export const ja = {
     },
   },
   login: {
+    passportGuestTitle: "ゲストモード",
+    passportGuestDescription: "このアカウントは公開共有とフォームにアクセスできます。",
     passportSignedOut: "EdgeEver からサインアウトしました",
     passportAccessDenied: 'このアカウントはアプリへのアクセスが許可されていないか、ワークスペースに連携されていません。',
     title: "EdgeEver にサインイン",

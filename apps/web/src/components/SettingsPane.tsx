@@ -40,7 +40,7 @@ import { ObjectStorageCard } from "./settings/ObjectStorageCard";
 import { AiModelCard } from "./settings/AiModelCard";
 import { DesktopAcpAgentCard } from "./settings/DesktopAcpAgentCard";
 import { ThemeToggle } from "./ThemeToggle";
-import type { AuthUser, PassportPermission } from "@edgeever/shared";
+import { canWritePassportWorkspace, type AuthUser } from "@edgeever/shared";
 import { contentEnterMotion } from "@/lib/motion";
 import { useDeployedUpdateNotice } from "@/hooks/useDeployedUpdateNotice";
 import { ExecutionCenterButton } from "@/components/execution/ExecutionCenterButton";
@@ -111,8 +111,7 @@ export const SettingsPane = ({
   const [activeMobileTab, setActiveMobileTab] = useState<TabKey | null>(null);
   const { unseen: deployedUpdateUnseen } = useDeployedUpdateNotice();
   const canClearLocalData = Boolean(window.edgeeverDesktop?.canClearLocalData);
-  const hasPermission = (permission: PassportPermission) => authProvider !== "1017k" || Boolean(user?.passportPermissions?.includes(permission));
-  const canUseTokens = hasPermission("workspace.tokens") && hasPermission("workspace.write");
+  const canWriteWorkspace = authProvider !== "1017k" || canWritePassportWorkspace(user?.passportPermissions);
 
   const tabItems: TabItem[] = [
     {
@@ -125,9 +124,9 @@ export const SettingsPane = ({
       label: t("settings.tabs.shortcuts"),
       icon: Keyboard,
     },
-    ...(hasPermission("workspace.ai") ? [{ key: "ai" as const, label: t("settings.tabs.ai"), icon: Sparkles }] : []),
-    ...(canUseTokens ? [{ key: "mcp" as const, label: t("settings.tabs.mcp"), icon: KeyRound }] : []),
-    ...(hasPermission("workspace.backup") ? [{ key: "data" as const, label: t("settings.tabs.data"), icon: Database }] : []),
+    ...(canWriteWorkspace ? [{ key: "ai" as const, label: t("settings.tabs.ai"), icon: Sparkles }] : []),
+    ...(canWriteWorkspace ? [{ key: "mcp" as const, label: t("settings.tabs.mcp"), icon: KeyRound }] : []),
+    ...(canWriteWorkspace ? [{ key: "data" as const, label: t("settings.tabs.data"), icon: Database }] : []),
     ...(isOwner && authProvider !== "1017k"
       ? [
           {
@@ -216,7 +215,7 @@ export const SettingsPane = ({
           </SettingsGroup>
         ) : null;
       case "data":
-        if (!hasPermission("workspace.backup")) return null;
+        if (!canWriteWorkspace) return null;
         return (
           <SettingsGroup>
             <DataExportCard refreshWorkspaceAfterImport={refreshWorkspaceAfterImport} />
@@ -224,7 +223,7 @@ export const SettingsPane = ({
           </SettingsGroup>
         );
       case "ai":
-        if (!hasPermission("workspace.ai")) return null;
+        if (!canWriteWorkspace) return null;
         return (
           <SettingsGroup>
             <DesktopAcpAgentCard />
@@ -232,7 +231,7 @@ export const SettingsPane = ({
           </SettingsGroup>
         );
       case "mcp":
-        if (!canUseTokens) return null;
+        if (!canWriteWorkspace) return null;
         return (
           <SettingsGroup>
             <McpConfigCard />

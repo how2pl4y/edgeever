@@ -116,14 +116,17 @@ export const registerAuthRoutes = (
 
     let auth: AuthContext | null;
     let accessDenied = false;
+    let guest = false;
     try {
       auth = await dependencies.authenticateRequest(context, false);
     } catch (error) {
       if (!(passportEnabled(context.env) && error instanceof AppError && error.status === 403)) throw error;
       auth = null;
-      accessDenied = true;
+      guest = error.code === "passport_guest";
+      accessDenied = !guest;
     }
     return context.json({
+      ...(guest ? { guest: true } : {}),
       ...(accessDenied ? { accessDenied: true } : {}),
       ...(passportEnabled(context.env) ? { authProvider: "1017k", authOrigin: context.env.APP_ORIGIN } : {}),
       authRequired: true,

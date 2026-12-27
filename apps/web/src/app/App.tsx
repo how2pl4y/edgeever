@@ -202,6 +202,7 @@ const AuthenticatedWorkspace = () => {
         origin={session.authOrigin ?? window.location.origin}
         returnTo={window.location.pathname + window.location.search}
         accessDenied={session.accessDenied}
+        guest={session.guest}
       />
     );
   }
@@ -236,7 +237,7 @@ const AuthenticatedWorkspace = () => {
 const PassportSignedOutRoute = () => {
   const session = useQuery({ queryKey: ["auth", "signed-out"], queryFn: api.getSession, retry: false });
   if (session.isLoading) return <AuthLoadingScreen />;
-  if (session.data?.authProvider !== "1017k" || session.data.authenticated) return <Navigate to="/" replace />;
+  if (session.data?.authProvider !== "1017k" || session.data.authenticated || session.data.guest) return <Navigate to="/" replace />;
   return <PassportLoginScreen origin={session.data.authOrigin ?? window.location.origin} signedOut />;
 };
 

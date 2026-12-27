@@ -85,7 +85,6 @@ import {
     normalizeFilename,
   } from "./resource-service";
 import { assertScope, getActorLabel, getAuditActor } from "./request-auth";
-import { assertPassportPermission } from "./passport-permissions";
 import { restoreMissingDefaultAiPrompts } from "./ai-prompt-seed";
 import {
   getAiPromptTemplateRow,
@@ -261,8 +260,6 @@ export const callMcpTool = async (
     searchMemoSummaries,
     updateMemoRecord,
   } = dependencies;
-
-  if (/_ai_instructions?$/.test(name)) assertPassportPermission(auth, "workspace.ai");
 
   switch (name) {
     case "get_current_user": {

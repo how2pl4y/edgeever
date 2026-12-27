@@ -250,6 +250,8 @@ export const zhCN = {
     },
   },
   login: {
+    passportGuestTitle: "访客模式",
+    passportGuestDescription: "此账号仅可访问公开分享和表单。",
     passportSignedOut: "已退出 EdgeEver",
     passportAccessDenied: "该通行证账号尚未获得应用授权，或尚未关联工作区。",
     title: "登录 EdgeEver",

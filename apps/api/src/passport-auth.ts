@@ -2,7 +2,7 @@ import { AuthError, create1017Key, type User } from "./1017k.js";
 import type { AppContext, AuthContext, Bindings } from "./api-context";
 import { AppError } from "./app-error";
 import { createId, isoNow } from "./entity-utils";
-import { effectivePassportPermissions, isPassportRole, requiredPassportPermissions } from "./passport-permissions";
+import { canAccessPassportPath, resolvePassportPermission } from "./passport-permissions";
 import { ALL_TOKEN_SCOPES } from "./request-auth";
 import type { DatabaseAdapter } from "./storage-contract";
 import { createPersonalWorkspaceStatements } from "./workspace-provisioning";
@@ -80,14 +80,16 @@ export const passportSession = async (context: AppContext): Promise<AuthContext 
     const key = passport(context.env);
     const user = await key.getUser(request);
     if (!user) return null;
-    if (!isPassportRole(user.role)) throw new AuthError("forbidden");
-
-    const permissions = effectivePassportPermissions(user.role, user.permissions);
+    const permission = resolvePassportPermission(user.role, user.permissions);
+    if (!permission) throw new AuthError("forbidden");
+    if (permission === "guest") {
+      throw new AppError("passport_guest", "Guests can access public content only.", 403);
+    }
     let pathname: string;
     try { pathname = decodeURIComponent(context.req.path); } catch { throw new AuthError("invalid_request"); }
-    const required = requiredPassportPermissions(pathname, request.method);
-    const missing = required.filter((permission) => !permissions.includes(permission));
-    if (missing.length) throw new AppError("forbidden", `Missing 1017K permission: ${missing.join(", ")}`, 403);
+    if (!canAccessPassportPath(permission, pathname)) {
+      throw new AppError("forbidden", `1017K ${permission} permission does not allow this operation.`, 403);
+    }
 
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && !(await key.verifyCsrf(request))) {
       throw new AuthError("forbidden");
@@ -96,13 +98,12 @@ export const passportSession = async (context: AppContext): Promise<AuthContext 
     const row = await resolveIdentity(context, user);
     if (row.is_disabled || !row.workspace_id) throw new AuthError("forbidden");
 
-    const scopes = ALL_TOKEN_SCOPES.filter((scope) => scope.startsWith("read:") || permissions.includes("workspace.write"));
     return {
       kind: "user", actorType: "user", actorId: row.id,
       username: user.username, displayName: user.displayName,
-      scopes, workspaceId: row.workspace_id,
-      passportPermissions: permissions,
-      role: permissions.includes("instance.manage") ? "owner" : "member",
+      scopes: [...ALL_TOKEN_SCOPES], workspaceId: row.workspace_id,
+      passportPermissions: [permission],
+      role: permission === "admin" ? "owner" : "member",
     };
   } catch (error) {
     if (error instanceof AuthError) {
